@@ -42,3 +42,6 @@ usethis::use_lifecycle_badge("experimental")
 
 # Check fail without any actual tests, set a placeholder
 usethis::use_test("placeholder")
+
+# Adding rlang for easy selection
+usethis::use_package("rlang")

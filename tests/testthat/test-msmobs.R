@@ -1,3 +1,257 @@
-test_that("multiplication works", {
-  expect_equal(2 * 2, 4)
+# Example dataset for testing input validation
+dat <- data.frame(
+  patient_id = 1:4,
+  time = c(2, 4, 6, 8),
+  status = c(1L, 0L, 1L, 0L),
+  treatment = factor(c("A", "B", "A", "B")),
+  line = rep(1L, 4),
+  age = c(50, 60, 70, 55),
+  sex = factor(c("M", "F", "F", "M")),
+  L = c(0.1, 0.5, -0.2, 0.3)
+)
+
+# Helper function with default valid inputs
+fit_msmobs <- function(
+  formula = survival::Surv(time, status) ~ age + sex,
+  data = dat,
+  ...
+) {
+  msmobs(
+    formula = formula,
+    data = data,
+    id = patient_id,
+    treatment = treatment,
+    line = line,
+    ...
+  )
+}
+
+test_that("msmobs returns the expected object class", {
+  expect_s3_class(fit_msmobs(), "msmobs")
+})
+
+test_that("quoted column names are accepted", {
+  fit <- msmobs(
+    survival::Surv(time, status) ~ age + sex,
+    data = dat,
+    id = "patient_id",
+    treatment = "treatment",
+    line = "line",
+    tv_conf = "L"
+  )
+
+  expect_s3_class(fit, "msmobs")
+})
+
+test_that("unquoted column names are accepted", {
+  fit <- msmobs(
+    survival::Surv(time, status) ~ age + sex,
+    data = dat,
+    id = patient_id,
+    treatment = treatment,
+    line = line,
+    tv_conf = L
+  )
+
+  expect_s3_class(fit, "msmobs")
+})
+
+test_that("time-varying confounder is optional", {
+  expect_s3_class(fit_msmobs(), "msmobs")
+  expect_s3_class(fit_msmobs(tv_conf = NULL), "msmobs")
+  expect_s3_class(fit_msmobs(tv_conf = L), "msmobs")
+})
+
+test_that("multinomial treatments are accepted", {
+  d <- dat
+  d$treatment <- factor(c("A", "B", "C", "A"))
+
+  expect_s3_class(fit_msmobs(data = d), "msmobs")
+})
+
+test_that("valid stabilizer methods are accepted", {
+  for (method in c("unstabilized", "conditional", "marginal")) {
+    expect_s3_class(
+      fit_msmobs(stabilizer = method),
+      "msmobs"
+    )
+  }
+})
+
+test_that("invalid stabilizer methods are rejected", {
+  expect_error(fit_msmobs(stabilizer = "invalid"))
+})
+
+test_that("trunc_pct must be a valid percentile", {
+  for (value in list(-0.1, 1.1, NA, "0.99", c(0.9, 0.99), NULL)) {
+    expect_error(
+      fit_msmobs(trunc_pct = value),
+      "`trunc_pct` must be a percentile"
+    )
+  }
+})
+
+test_that("trunc_pct accepts valid boundary values", {
+  expect_s3_class(fit_msmobs(trunc_pct = 0), "msmobs")
+  expect_s3_class(fit_msmobs(trunc_pct = 1), "msmobs")
+})
+
+test_that("period_width must be a positive finite number", {
+  for (value in list(0, -1, Inf, NA, "1", c(1, 2), NULL)) {
+    expect_error(
+      fit_msmobs(period_width = value),
+      "`period_width` must be a positive finite number"
+    )
+  }
+})
+
+test_that("fractional period widths are accepted", {
+  expect_s3_class(
+    fit_msmobs(period_width = 0.25),
+    "msmobs"
+  )
+})
+
+test_that("formula must be a two-sided formula", {
+  expect_error(
+    fit_msmobs(formula = ~age),
+    "`formula` must be a two-sided formula"
+  )
+
+  expect_error(
+    fit_msmobs(formula = "time ~ age"),
+    "`formula` must be a two-sided formula"
+  )
+})
+
+test_that("data must be a data frame", {
+  expect_error(
+    fit_msmobs(data = as.matrix(dat)),
+    "`data` must be a data frame"
+  )
+})
+
+test_that("at least one baseline covariate is required", {
+  expect_error(
+    fit_msmobs(
+      formula = survival::Surv(time, status) ~ 1
+    ),
+    "At least one baseline covariate"
+  )
+})
+
+test_that("a single baseline covariate is accepted", {
+  expect_s3_class(
+    fit_msmobs(
+      formula = survival::Surv(time, status) ~ age
+    ),
+    "msmobs"
+  )
+})
+
+test_that("all required columns must exist", {
+  required_cols <- c(
+    "patient_id",
+    "treatment",
+    "line",
+    "time",
+    "status",
+    "age",
+    "sex"
+  )
+
+  for (column in required_cols) {
+    d <- dat
+    d[[column]] <- NULL
+
+    expect_error(
+      fit_msmobs(data = d),
+      paste0("Required columns not found in `data`: ", column)
+    )
+  }
+})
+
+test_that("specified time-varying confounder must exist", {
+  expect_error(
+    fit_msmobs(tv_conf = nonexistent),
+    "Required columns not found in `data`: nonexistent"
+  )
+})
+
+test_that("formula response must be a Surv object", {
+  expect_error(
+    fit_msmobs(formula = time ~ age),
+    "The left-hand side of `formula` must be a Surv object"
+  )
+})
+
+test_that("left-censored survival outcomes are rejected", {
+  expect_error(
+    fit_msmobs(
+      formula = survival::Surv(time, status, type = "left") ~ age
+    ),
+    "Only right-censored survival outcomes are supported"
+  )
+})
+
+test_that("counting-process survival outcomes are rejected", {
+  d <- dat
+  d$start <- 0
+
+  expect_error(
+    fit_msmobs(
+      formula = survival::Surv(start, time, status) ~ age,
+      data = d
+    ),
+    "Only right-censored survival outcomes are supported"
+  )
+})
+
+test_that("treatment must be a factor", {
+  d <- dat
+  d$treatment <- as.character(d$treatment)
+
+  expect_error(
+    fit_msmobs(data = d),
+    "The treatment column must be a factor"
+  )
+})
+
+test_that("treatment must have at least two levels", {
+  d <- dat
+  d$treatment <- factor(rep("A", nrow(d)))
+
+  expect_error(
+    fit_msmobs(data = d),
+    "The treatment factor must have at least two levels"
+  )
+})
+
+test_that("treatment lines must contain integer values", {
+  for (value in list(1.5, NA, Inf, "1")) {
+    d <- dat
+    d$line <- rep(value, nrow(d))
+
+    expect_error(
+      fit_msmobs(data = d),
+      "The treatment line column must contain integer values"
+    )
+  }
+})
+
+test_that("integer-valued numeric treatment lines are accepted", {
+  d <- dat
+  d$line <- as.numeric(d$line)
+
+  expect_s3_class(fit_msmobs(data = d), "msmobs")
+})
+
+test_that("time-varying confounder must be numeric", {
+  d <- dat
+  d$L <- factor(d$L)
+
+  expect_error(
+    fit_msmobs(data = d, tv_conf = L),
+    "The time-varying confounder column must be numeric"
+  )
 })

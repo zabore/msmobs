@@ -1,0 +1,163 @@
+#' Fit a marginal structural model
+#'
+#' Fit a marginal structural model for a right-censored
+#' time-to-event outcome using pooled logistic regression.
+#'
+#' @param formula A formula with a [survival::Surv()] response
+#'   and baseline covariates on the right-hand side.
+#' @param data A data frame containing the analytical data.
+#' @param id Patient identifier column.
+#' @param treatment Treatment category column.
+#' @param line Treatment line column.
+#' @param tv_conf Optional time-varying confounder column.
+#' @param period_width Width of the time intervals used for
+#'   pooled logistic regression.
+#' @param stabilizer Method of weight stabilization.
+#' @param trunc_pct Percentile to truncate weights at
+#'
+#' @returns An object of class `msmobs`.
+#'
+#' @importFrom survival Surv
+#' @export
+msmobs <- function(
+  formula,
+  data,
+  id,
+  treatment,
+  line,
+  tv_conf = NULL,
+  period_width = 1,
+  stabilizer = c("unstabilized", "conditional", "marginal"),
+  trunc_pct = 0.99
+) {
+  # Capture the model call
+  call <- match.call()
+
+  # Resolve configuration
+  stabilizer <- match.arg(stabilizer)
+
+  if (
+    !is.numeric(trunc_pct) ||
+      length(trunc_pct) != 1L ||
+      is.na(trunc_pct) ||
+      trunc_pct < 0 ||
+      trunc_pct > 1
+  ) {
+    stop("`trunc_pct` must be a percentile between 0 and 1.")
+  }
+
+  if (
+    !is.numeric(period_width) ||
+      length(period_width) != 1L ||
+      !is.finite(period_width) ||
+      period_width <= 0
+  ) {
+    stop("`period_width` must be a positive finite number.")
+  }
+
+  # Resolve formula
+  if (!inherits(formula, "formula") || length(formula) != 3L) {
+    stop("`formula` must be a two-sided formula.")
+  }
+
+  # Resolve data
+  if (!is.data.frame(data)) {
+    stop("`data` must be a data frame.")
+  }
+
+  # Resolve baseline covariate names
+  baseline_covs <- all.vars(formula[[3L]])
+
+  if (length(baseline_covs) == 0L) {
+    stop("At least one baseline covariate must be specified.")
+  }
+
+  # Resolve column names
+  id <- rlang::as_name(rlang::ensym(id))
+  treatment <- rlang::as_name(rlang::ensym(treatment))
+  line <- rlang::as_name(rlang::ensym(line))
+
+  tv_conf <- rlang::enexpr(tv_conf)
+
+  if (!is.null(tv_conf)) {
+    tv_conf <- rlang::as_name(tv_conf)
+  }
+
+  # Validate required columns
+  required_cols <- unique(c(
+    id,
+    treatment,
+    line,
+    tv_conf,
+    baseline_covs,
+    all.vars(formula[[2L]])
+  ))
+
+  missing_cols <- setdiff(required_cols, names(data))
+
+  if (length(missing_cols) > 0L) {
+    stop(
+      "Required columns not found in `data`: ",
+      paste(missing_cols, collapse = ", ")
+    )
+  }
+
+  # Validate survival outcome
+  response <- eval(
+    formula[[2L]],
+    envir = data,
+    enclos = environment(formula)
+  )
+
+  if (!inherits(response, "Surv")) {
+    stop("The left-hand side of `formula` must be a Surv object.")
+  }
+
+  if (!identical(attr(response, "type"), "right")) {
+    stop("Only right-censored survival outcomes are supported.")
+  }
+
+  # Check types / data formats
+  if (!is.factor(data[[treatment]])) {
+    stop("The treatment column must be a factor.")
+  }
+
+  if (nlevels(data[[treatment]]) < 2L) {
+    stop("The treatment factor must have at least two levels.")
+  }
+
+  line_values <- data[[line]]
+
+  if (
+    !is.numeric(line_values) ||
+      any(!is.finite(line_values)) ||
+      any(line_values != trunc(line_values))
+  ) {
+    stop("The treatment line column must contain integer values.")
+  }
+
+  if (!is.null(tv_conf) && !is.numeric(data[[tv_conf]])) {
+    stop("The time-varying confounder column must be numeric.")
+  }
+
+  # Process inputs
+
+  # Construct analytical datasets
+
+  # Estimate weights
+
+  # Fit outcome model
+
+  # Construct results
+
+  # Return model object
+  structure(
+    list(
+      call = call,
+      formula = formula,
+      coefficients = NULL,
+      conf.int = NULL
+    ),
+    class = "msmobs"
+  )
+}

@@ -2,7 +2,6 @@
 % Please edit documentation in R/msmobs-package.R
 \docType{package}
 \name{msmobs-package}
-\alias{msmobs}
 \alias{msmobs-package}
 \title{msmobs: Fit Marginal Structural Models for Observational Data}
 \description{

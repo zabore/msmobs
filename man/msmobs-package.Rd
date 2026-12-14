@@ -22,6 +22,8 @@ Useful links:
 Authors:
 \itemize{
   \item Emily Zabor \email{emily.zabor@gmail.com}
+  \item Junhui Mi \email{mijunhui65@hotmail.com}
+  \item Alex Zajichek \email{alexzajichek@gmail.com}
 }
 
 }

@@ -45,3 +45,18 @@ usethis::use_test("placeholder")
 
 # Adding rlang for easy selection
 usethis::use_package("rlang")
+usethis::use_package("survival")
+
+## Build basic scaffold
+
+# Model interface
+usethis::use_r("msmobs")
+usethis::use_test("msmobs")
+
+# S3 methods
+usethis::use_r("print")
+usethis::use_test("print")
+usethis::use_r("summary")
+usethis::use_test("summary")
+usethis::use_r("plot")
+usethis::use_test("plot")

@@ -4,7 +4,7 @@ Version: 0.0.0.9000
 Authors@R: c(
     person("Emily", "Zabor", , "emily.zabor@gmail.com", role = c("aut", "cre")),
     person("Junhui", "Mi", , "mijunhui65@hotmail.com", role = "aut"),
-    person("Alex", "Zajichek", , "zajicha2@ccf.org", role = "aut")
+    person("Alex", "Zajichek", , "alexzajichek@gmail.com", role = "aut")
     )
 Description: Estimate weights and fit pooled logistic regression outcome
     models for marginal structural models in observational data analyses.
@@ -18,4 +18,5 @@ URL: https://github.com/zabore/msmobs
 BugReports: https://github.com/zabore/msmobs/issues
 Config/roxygen2/version: 8.1.0
 Imports: 
-    rlang
+    rlang,
+    survival

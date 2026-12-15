@@ -9,7 +9,7 @@ msmobs(
   data,
   id,
   treatment,
-  line,
+  tstart,
   tv_conf = NULL,
   period_width = 1,
   stabilizer = c("unstabilized", "conditional", "marginal"),
@@ -20,18 +20,27 @@ msmobs(
 \item{formula}{A formula with a \code{\link[survival:Surv]{survival::Surv()}} response
 and baseline covariates on the right-hand side.}
 
-\item{data}{A data frame containing the analytical data.}
+\item{data}{A data frame containing one row per patient per
+treatment line. Baseline covariates and survival outcomes
+are repeated across treatment lines within each patient.
+Consecutive treatment lines may have the same treatment
+category.}
 
 \item{id}{Patient identifier column.}
 
 \item{treatment}{Treatment category column.}
 
-\item{line}{Treatment line column.}
+\item{tstart}{Numeric column indicating the start time of each
+treatment line, measured from the same time origin and in
+the same units as the survival outcome.}
 
 \item{tv_conf}{Optional time-varying confounder column.}
 
 \item{period_width}{Width of the time intervals used for
-pooled logistic regression.}
+pooled logistic regression, in the same units as the
+survival outcome. Treatment is assumed to remain constant
+within each interval, with treatment changes occurring
+within an interval reflected in the subsequent interval.}
 
 \item{stabilizer}{Method of weight stabilization.}
 

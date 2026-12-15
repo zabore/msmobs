@@ -4,7 +4,7 @@ dat <- data.frame(
   time = c(2, 4, 6, 8),
   status = c(1L, 0L, 1L, 0L),
   treatment = factor(c("A", "B", "A", "B")),
-  line = rep(1L, 4),
+  tstart = rep(0, 4),
   age = c(50, 60, 70, 55),
   sex = factor(c("M", "F", "F", "M")),
   L = c(0.1, 0.5, -0.2, 0.3)
@@ -21,7 +21,7 @@ fit_msmobs <- function(
     data = data,
     id = patient_id,
     treatment = treatment,
-    line = line,
+    tstart = tstart,
     ...
   )
 }
@@ -36,7 +36,7 @@ test_that("quoted column names are accepted", {
     data = dat,
     id = "patient_id",
     treatment = "treatment",
-    line = "line",
+    tstart = "tstart",
     tv_conf = "L"
   )
 
@@ -49,7 +49,7 @@ test_that("unquoted column names are accepted", {
     data = dat,
     id = patient_id,
     treatment = treatment,
-    line = line,
+    tstart = tstart,
     tv_conf = L
   )
 
@@ -153,7 +153,7 @@ test_that("all required columns must exist", {
   required_cols <- c(
     "patient_id",
     "treatment",
-    "line",
+    "tstart",
     "time",
     "status",
     "age",
@@ -227,21 +227,28 @@ test_that("treatment must have at least two levels", {
   )
 })
 
-test_that("treatment lines must contain integer values", {
-  for (value in list(1.5, NA, Inf, "1")) {
+test_that("treatment start times must be nonnegative finite numbers", {
+  for (value in list(-1, NA, NaN, Inf, -Inf, "0")) {
     d <- dat
-    d$line <- rep(value, nrow(d))
+    d$tstart <- rep(value, nrow(d))
 
     expect_error(
       fit_msmobs(data = d),
-      "The treatment line column must contain integer values"
+      "The treatment start time column must contain nonnegative finite numbers"
     )
   }
 })
 
-test_that("integer-valued numeric treatment lines are accepted", {
-  d <- dat
-  d$line <- as.numeric(d$line)
+test_that("fractional treatment start times are accepted", {
+  d <- rbind(dat, dat[1, ])
+  d$tstart[nrow(d)] <- 0.5
+
+  expect_s3_class(fit_msmobs(data = d), "msmobs")
+})
+
+test_that("consecutive treatment lines may have the same treatment", {
+  d <- rbind(dat, dat[1, ])
+  d$tstart[nrow(d)] <- 1
 
   expect_s3_class(fit_msmobs(data = d), "msmobs")
 })

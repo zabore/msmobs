@@ -5,13 +5,22 @@
 #'
 #' @param formula A formula with a [survival::Surv()] response
 #'   and baseline covariates on the right-hand side.
-#' @param data A data frame containing the analytical data.
+#' @param data A data frame containing one row per patient per
+#'   treatment line. Baseline covariates and survival outcomes
+#'   are repeated across treatment lines within each patient.
+#'   Consecutive treatment lines may have the same treatment
+#'   category.
 #' @param id Patient identifier column.
 #' @param treatment Treatment category column.
-#' @param line Treatment line column.
+#' @param tstart Numeric column indicating the start time of each
+#'   treatment line, measured from the same time origin and in
+#'   the same units as the survival outcome.
 #' @param tv_conf Optional time-varying confounder column.
 #' @param period_width Width of the time intervals used for
-#'   pooled logistic regression.
+#'   pooled logistic regression, in the same units as the
+#'   survival outcome. Treatment is assumed to remain constant
+#'   within each interval, with treatment changes occurring
+#'   within an interval reflected in the subsequent interval.
 #' @param stabilizer Method of weight stabilization.
 #' @param trunc_pct Percentile to truncate weights at
 #'
@@ -24,7 +33,7 @@ msmobs <- function(
   data,
   id,
   treatment,
-  line,
+  tstart,
   tv_conf = NULL,
   period_width = 1,
   stabilizer = c("unstabilized", "conditional", "marginal"),
@@ -75,7 +84,7 @@ msmobs <- function(
   # Resolve column names
   id <- rlang::as_name(rlang::ensym(id))
   treatment <- rlang::as_name(rlang::ensym(treatment))
-  line <- rlang::as_name(rlang::ensym(line))
+  tstart <- rlang::as_name(rlang::ensym(tstart))
 
   tv_conf <- rlang::enexpr(tv_conf)
 
@@ -87,7 +96,7 @@ msmobs <- function(
   required_cols <- unique(c(
     id,
     treatment,
-    line,
+    tstart,
     tv_conf,
     baseline_covs,
     all.vars(formula[[2L]])
@@ -126,14 +135,16 @@ msmobs <- function(
     stop("The treatment factor must have at least two levels.")
   }
 
-  line_values <- data[[line]]
+  tstart_values <- data[[tstart]]
 
   if (
-    !is.numeric(line_values) ||
-      any(!is.finite(line_values)) ||
-      any(line_values != trunc(line_values))
+    !is.numeric(tstart_values) ||
+      any(!is.finite(tstart_values)) ||
+      any(tstart_values < 0)
   ) {
-    stop("The treatment line column must contain integer values.")
+    stop(
+      "The treatment start time column must contain nonnegative finite numbers."
+    )
   }
 
   if (!is.null(tv_conf) && !is.numeric(data[[tv_conf]])) {

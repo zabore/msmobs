@@ -4,7 +4,9 @@
 #' time-to-event outcome using pooled logistic regression.
 #'
 #' @param formula A formula with a [survival::Surv()] response
-#'   and baseline covariates on the right-hand side.
+#'   and baseline covariates on the right-hand side. Survival
+#'   times must be measured relative to each patient's initial
+#'   treatment assignment.
 #' @param data A data frame containing one row per patient per
 #'   treatment line. Baseline covariates and survival outcomes
 #'   are repeated across treatment lines within each patient.
@@ -13,8 +15,10 @@
 #' @param id Patient identifier column.
 #' @param treatment Treatment category column.
 #' @param tstart Numeric column indicating the start time of each
-#'   treatment line, measured from the same time origin and in
-#'   the same units as the survival outcome.
+#'   treatment line relative to the patient's initial treatment
+#'   assignment. The first treatment line must start at time zero
+#'   for each patient. Times must be expressed in the same units
+#'   as the survival outcome.
 #' @param tv_conf Optional time-varying confounder column.
 #' @param period_width Width of the time intervals used for
 #'   pooled logistic regression, in the same units as the
@@ -145,6 +149,17 @@ msmobs <- function(
     stop(
       "The treatment start time column must contain nonnegative finite numbers."
     )
+  }
+
+  # Validate patient-specific time origins
+  initial_tstart <- tapply(
+    tstart_values,
+    data[[id]],
+    min
+  )
+
+  if (any(initial_tstart != 0, na.rm = TRUE)) {
+    stop("The first treatment line must start at time zero for each patient.")
   }
 
   if (!is.null(tv_conf) && !is.numeric(data[[tv_conf]])) {

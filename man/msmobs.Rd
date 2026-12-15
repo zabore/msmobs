@@ -18,7 +18,9 @@ msmobs(
 }
 \arguments{
 \item{formula}{A formula with a \code{\link[survival:Surv]{survival::Surv()}} response
-and baseline covariates on the right-hand side.}
+and baseline covariates on the right-hand side. Survival
+times must be measured relative to each patient's initial
+treatment assignment.}
 
 \item{data}{A data frame containing one row per patient per
 treatment line. Baseline covariates and survival outcomes
@@ -31,8 +33,10 @@ category.}
 \item{treatment}{Treatment category column.}
 
 \item{tstart}{Numeric column indicating the start time of each
-treatment line, measured from the same time origin and in
-the same units as the survival outcome.}
+treatment line relative to the patient's initial treatment
+assignment. The first treatment line must start at time zero
+for each patient. Times must be expressed in the same units
+as the survival outcome.}
 
 \item{tv_conf}{Optional time-varying confounder column.}
 

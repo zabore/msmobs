@@ -20,3 +20,6 @@ Config/roxygen2/version: 8.1.1
 Imports: 
     rlang,
     survival
+Depends: 
+    R (>= 3.5)
+LazyData: true

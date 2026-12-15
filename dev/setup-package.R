@@ -60,3 +60,7 @@ usethis::use_r("summary")
 usethis::use_test("summary")
 usethis::use_r("plot")
 usethis::use_test("plot")
+
+## Establish example data
+usethis::use_data_raw("msm_example")
+usethis::use_r("data")

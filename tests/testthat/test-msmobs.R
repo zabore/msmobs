@@ -262,3 +262,23 @@ test_that("time-varying confounder must be numeric", {
     "The time-varying confounder column must be numeric"
   )
 })
+
+test_that("each patient must have an initial treatment start time of zero", {
+  d <- dat
+  d$tstart[1] <- 1
+
+  expect_error(
+    fit_msmobs(data = d),
+    "The first treatment line must start at time zero for each patient"
+  )
+})
+
+test_that("treatment start time validation is independent of row order", {
+  d <- rbind(dat[1, ], dat)
+  d$tstart[1] <- 0.5
+
+  expect_s3_class(
+    fit_msmobs(data = d),
+    "msmobs"
+  )
+})

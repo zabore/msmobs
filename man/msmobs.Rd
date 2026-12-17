@@ -26,7 +26,9 @@ treatment assignment.}
 treatment line. Baseline covariates and survival outcomes
 are repeated across treatment lines within each patient.
 Consecutive treatment lines may have the same treatment
-category.}
+category. Column names \code{.line}, \code{.prior_treatment}, \code{.tstop}, and
+\code{.event} are reserved for internal use.
+Missing values are not permitted in required columns.}
 
 \item{id}{Patient identifier column.}
 

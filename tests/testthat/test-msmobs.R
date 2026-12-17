@@ -228,9 +228,9 @@ test_that("treatment must have at least two levels", {
 })
 
 test_that("treatment start times must be nonnegative finite numbers", {
-  for (value in list(-1, NA, NaN, Inf, -Inf, "0")) {
+  for (value in c(-1, Inf, -Inf)) {
     d <- dat
-    d$tstart <- rep(value, nrow(d))
+    d$tstart[1] <- value
 
     expect_error(
       fit_msmobs(data = d),
@@ -280,5 +280,79 @@ test_that("treatment start time validation is independent of row order", {
   expect_s3_class(
     fit_msmobs(data = d),
     "msmobs"
+  )
+})
+
+test_that("reserved column names are not allowed", {
+  reserved_cols <- c(
+    ".line",
+    ".prior_treatment",
+    ".tstop",
+    ".event"
+  )
+
+  for (col in reserved_cols) {
+    d <- dat
+    d[[col]] <- 0
+
+    expect_error(
+      fit_msmobs(data = d),
+      "Input data contain reserved column names"
+    )
+  }
+})
+
+test_that("non-reserved dot-prefixed column names are allowed", {
+  d <- dat
+  d$.other <- 0
+
+  expect_s3_class(
+    fit_msmobs(data = d),
+    "msmobs"
+  )
+})
+
+test_that("required columns must not contain missing values", {
+  required_cols <- c(
+    "patient_id",
+    "treatment",
+    "tstart",
+    "time",
+    "status",
+    "age",
+    "sex",
+    "L"
+  )
+
+  for (col in required_cols) {
+    d <- dat
+    d[[col]][1] <- NA
+
+    expect_error(
+      fit_msmobs(data = d, tv_conf = L),
+      "Required columns contain missing values"
+    )
+  }
+})
+
+test_that("unused columns may contain missing values", {
+  d <- dat
+  d$L <- NA_real_
+
+  expect_s3_class(
+    fit_msmobs(data = d),
+    "msmobs"
+  )
+})
+
+test_that("evaluated survival response must not contain missing values", {
+  expect_error(
+    fit_msmobs(
+      formula = survival::Surv(
+        ifelse(time > 2, time, NA_real_),
+        status
+      ) ~ age + sex
+    ),
+    "The survival response must not contain missing values"
   )
 })

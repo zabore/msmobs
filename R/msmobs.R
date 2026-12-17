@@ -11,7 +11,9 @@
 #'   treatment line. Baseline covariates and survival outcomes
 #'   are repeated across treatment lines within each patient.
 #'   Consecutive treatment lines may have the same treatment
-#'   category.
+#'   category. Column names `.line`, `.prior_treatment`, `.tstop`, and
+#'   `.event` are reserved for internal use.
+#'   Missing values are not permitted in required columns.
 #' @param id Patient identifier column.
 #' @param treatment Treatment category column.
 #' @param tstart Numeric column indicating the start time of each
@@ -78,6 +80,23 @@ msmobs <- function(
     stop("`data` must be a data frame.")
   }
 
+  # Validate reserved column names
+  reserved_cols <- c(
+    ".line",
+    ".prior_treatment",
+    ".tstop",
+    ".event"
+  )
+
+  conflicting_cols <- intersect(reserved_cols, names(data))
+
+  if (length(conflicting_cols) > 0L) {
+    stop(
+      "Input data contain reserved column names: ",
+      paste(conflicting_cols, collapse = ", ")
+    )
+  }
+
   # Resolve baseline covariate names
   baseline_covs <- all.vars(formula[[3L]])
 
@@ -113,6 +132,22 @@ msmobs <- function(
     )
   }
 
+  # Validate missing values in required columns
+  missing_value_cols <- required_cols[
+    vapply(
+      data[required_cols],
+      anyNA,
+      logical(1)
+    )
+  ]
+
+  if (length(missing_value_cols) > 0L) {
+    stop(
+      "Required columns contain missing values: ",
+      paste(missing_value_cols, collapse = ", ")
+    )
+  }
+
   # Validate survival outcome
   response <- eval(
     formula[[2L]],
@@ -126,6 +161,11 @@ msmobs <- function(
 
   if (!identical(attr(response, "type"), "right")) {
     stop("Only right-censored survival outcomes are supported.")
+  }
+
+  # Validate missing values in survival response
+  if (anyNA(response)) {
+    stop("The survival response must not contain missing values.")
   }
 
   # Check types / data formats

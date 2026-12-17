@@ -6,7 +6,7 @@
 #' @param formula A formula with a [survival::Surv()] response
 #'   and baseline covariates on the right-hand side. Survival
 #'   times must be measured relative to each patient's initial
-#'   treatment assignment.Observed survival times must
+#'   treatment assignment. Observed survival times must
 #'   be positive and finite.
 #' @param data A data frame containing one row per patient per
 #'   treatment line. Baseline covariates and survival outcomes

@@ -404,3 +404,27 @@ test_that("distinct treatment start times within patients are allowed", {
     "msmobs"
   )
 })
+
+test_that("survival times must be positive finite numbers", {
+  for (value in c(0, -1, Inf, -Inf)) {
+    d <- dat
+    d$time[1] <- value
+
+    expect_error(
+      fit_msmobs(data = d),
+      "Survival times must be positive finite numbers"
+    )
+  }
+})
+
+test_that("treatment start times must precede observed survival time", {
+  for (value in c(2, 3)) {
+    d <- rbind(dat, dat[1, ])
+    d$tstart[nrow(d)] <- value
+
+    expect_error(
+      fit_msmobs(data = d),
+      "Treatment start times must precede the observed survival time"
+    )
+  }
+})

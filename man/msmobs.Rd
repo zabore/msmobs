@@ -20,7 +20,8 @@ msmobs(
 \item{formula}{A formula with a \code{\link[survival:Surv]{survival::Surv()}} response
 and baseline covariates on the right-hand side. Survival
 times must be measured relative to each patient's initial
-treatment assignment.}
+treatment assignment.Observed survival times must
+be positive and finite.}
 
 \item{data}{A data frame containing one row per patient per
 treatment line. Baseline covariates and survival outcomes
@@ -38,8 +39,9 @@ Missing values are not permitted in required columns.}
 treatment line relative to the patient's initial treatment
 assignment. The first treatment line must start at time zero
 for each patient. Times must be expressed in the same units
-as the survival outcome.
-Treatment start times must be unique within each patient.}
+as the survival outcome. Treatment start times must be
+unique within each patient. All treatment start times
+must precede the patient's observed survival time.}
 
 \item{tv_conf}{Optional time-varying confounder column.}
 

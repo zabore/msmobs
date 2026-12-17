@@ -356,3 +356,32 @@ test_that("evaluated survival response must not contain missing values", {
     "The survival response must not contain missing values"
   )
 })
+
+test_that("patient-level variables must be constant within patients", {
+  for (col in c("age", "sex", "time", "status")) {
+    d <- rbind(dat, dat[1, ])
+    i <- nrow(d)
+
+    d$tstart[i] <- 1
+    d[[col]][i] <- dat[[col]][2]
+
+    expect_error(
+      fit_msmobs(data = d),
+      "Patient-level variables must be constant within patients"
+    )
+  }
+})
+
+test_that("treatment and time-varying confounders may vary within patients", {
+  d <- rbind(dat, dat[1, ])
+  i <- nrow(d)
+
+  d$tstart[i] <- 1
+  d$treatment[i] <- dat$treatment[2]
+  d$L[i] <- dat$L[2]
+
+  expect_s3_class(
+    fit_msmobs(data = d, tv_conf = L),
+    "msmobs"
+  )
+})

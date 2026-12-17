@@ -168,6 +168,42 @@ msmobs <- function(
     stop("The survival response must not contain missing values.")
   }
 
+  # Validate within-patient consistency
+  patient_rows <- split(
+    seq_len(nrow(data)),
+    data[[vars$id]],
+    drop = TRUE
+  )
+
+  patient_vars <- c(
+    as.list(data[vars$baseline]),
+    list(
+      survival_time = response[, "time"],
+      survival_status = response[, "status"]
+    )
+  )
+
+  inconsistent_vars <- names(patient_vars)[
+    vapply(
+      patient_vars,
+      function(x) {
+        any(vapply(
+          patient_rows,
+          function(i) length(unique(x[i])) > 1L,
+          logical(1)
+        ))
+      },
+      logical(1)
+    )
+  ]
+
+  if (length(inconsistent_vars) > 0L) {
+    stop(
+      "Patient-level variables must be constant within patients: ",
+      paste(inconsistent_vars, collapse = ", ")
+    )
+  }
+
   # Check types / data formats
   if (!is.factor(data[[vars$treatment]])) {
     stop("The treatment column must be a factor.")

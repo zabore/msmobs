@@ -85,24 +85,22 @@ msmobs <- function(
     stop("At least one baseline covariate must be specified.")
   }
 
-  # Resolve column names
-  id <- rlang::as_name(rlang::ensym(id))
-  treatment <- rlang::as_name(rlang::ensym(treatment))
-  tstart <- rlang::as_name(rlang::ensym(tstart))
+  # Resolve column references
+  vars <- list(
+    id = rlang::as_name(rlang::ensym(id)),
+    treatment = rlang::as_name(rlang::ensym(treatment)),
+    tstart = rlang::as_name(rlang::ensym(tstart)),
+    tv_conf = rlang::enexpr(tv_conf),
+    baseline = baseline_covs
+  )
 
-  tv_conf <- rlang::enexpr(tv_conf)
-
-  if (!is.null(tv_conf)) {
-    tv_conf <- rlang::as_name(tv_conf)
+  if (!is.null(vars$tv_conf)) {
+    vars$tv_conf <- rlang::as_name(vars$tv_conf)
   }
 
   # Validate required columns
   required_cols <- unique(c(
-    id,
-    treatment,
-    tstart,
-    tv_conf,
-    baseline_covs,
+    unlist(vars, use.names = FALSE),
     all.vars(formula[[2L]])
   ))
 
@@ -131,15 +129,15 @@ msmobs <- function(
   }
 
   # Check types / data formats
-  if (!is.factor(data[[treatment]])) {
+  if (!is.factor(data[[vars$treatment]])) {
     stop("The treatment column must be a factor.")
   }
 
-  if (nlevels(data[[treatment]]) < 2L) {
+  if (nlevels(data[[vars$treatment]]) < 2L) {
     stop("The treatment factor must have at least two levels.")
   }
 
-  tstart_values <- data[[tstart]]
+  tstart_values <- data[[vars$tstart]]
 
   if (
     !is.numeric(tstart_values) ||
@@ -154,7 +152,7 @@ msmobs <- function(
   # Validate patient-specific time origins
   initial_tstart <- tapply(
     tstart_values,
-    data[[id]],
+    data[[vars$id]],
     min
   )
 
@@ -162,7 +160,7 @@ msmobs <- function(
     stop("The first treatment line must start at time zero for each patient.")
   }
 
-  if (!is.null(tv_conf) && !is.numeric(data[[tv_conf]])) {
+  if (!is.null(vars$tv_conf) && !is.numeric(data[[vars$tv_conf]])) {
     stop("The time-varying confounder column must be numeric.")
   }
 

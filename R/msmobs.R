@@ -21,6 +21,7 @@
 #'   assignment. The first treatment line must start at time zero
 #'   for each patient. Times must be expressed in the same units
 #'   as the survival outcome.
+#'   Treatment start times must be unique within each patient.
 #' @param tv_conf Optional time-varying confounder column.
 #' @param period_width Width of the time intervals used for
 #'   pooled logistic regression, in the same units as the
@@ -223,6 +224,11 @@ msmobs <- function(
     stop(
       "The treatment start time column must contain nonnegative finite numbers."
     )
+  }
+
+  # Validate unique treatment start times within patients
+  if (anyDuplicated(data[c(vars$id, vars$tstart)]) > 0L) {
+    stop("Treatment start times must be unique within each patient.")
   }
 
   # Validate patient-specific time origins

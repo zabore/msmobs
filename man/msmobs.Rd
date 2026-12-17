@@ -38,7 +38,8 @@ Missing values are not permitted in required columns.}
 treatment line relative to the patient's initial treatment
 assignment. The first treatment line must start at time zero
 for each patient. Times must be expressed in the same units
-as the survival outcome.}
+as the survival outcome.
+Treatment start times must be unique within each patient.}
 
 \item{tv_conf}{Optional time-varying confounder column.}
 

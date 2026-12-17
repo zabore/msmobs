@@ -385,3 +385,22 @@ test_that("treatment and time-varying confounders may vary within patients", {
     "msmobs"
   )
 })
+
+test_that("treatment start times must be unique within patients", {
+  d <- rbind(dat, dat[1, ])
+
+  expect_error(
+    fit_msmobs(data = d),
+    "Treatment start times must be unique within each patient"
+  )
+})
+
+test_that("distinct treatment start times within patients are allowed", {
+  d <- rbind(dat, dat[1, ])
+  d$tstart[nrow(d)] <- 1
+
+  expect_s3_class(
+    fit_msmobs(data = d),
+    "msmobs"
+  )
+})

@@ -66,3 +66,57 @@ test_that("patients may have only one treatment line", {
 
   expect_true(all(is.na(result$.prior_treatment)))
 })
+
+test_that("treatment interval end times are derived correctly", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_equal(
+    result$.tstop,
+    c(5.3, 11.7, 16.4, 4.2, 8)
+  )
+})
+
+test_that("events are assigned to the final treatment line", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_identical(
+    result$.event,
+    c(0L, 0L, 1L, 0L, 0L)
+  )
+})
+
+test_that("single treatment lines retain observed survival outcomes", {
+  d <- dat[dat$tstart == 0, , drop = FALSE]
+  y <- survival::Surv(d$time, d$status)
+
+  result <- prepare_treatment_data(d, vars, y)
+
+  expect_equal(
+    result$.tstop,
+    c(16.4, 8)
+  )
+
+  expect_identical(
+    result$.event,
+    c(1L, 0L)
+  )
+})
+
+test_that("interval information uses the evaluated survival response", {
+  y <- survival::Surv(
+    dat$time * 2,
+    dat$status == 0
+  )
+
+  result <- prepare_treatment_data(dat, vars, y)
+
+  expect_equal(
+    result$.tstop,
+    c(5.3, 11.7, 32.8, 4.2, 16)
+  )
+
+  expect_identical(
+    result$.event,
+    c(0L, 0L, 0L, 0L, 1L)
+  )
+})

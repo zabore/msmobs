@@ -67,3 +67,7 @@ usethis::use_r("data")
 
 ## Offload input validation to another script
 usethis::use_r("validate_inputs")
+
+## Create function to prep treatment data (for weighting model)
+usethis::use_r("prepare_treatment_data")
+usethis::use_test("prepare_treatment_data")

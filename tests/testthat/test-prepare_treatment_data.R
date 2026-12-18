@@ -1,0 +1,68 @@
+dat <- data.frame(
+  patient_id = c(1, 2, 1, 1, 2),
+  time = c(16.4, 8, 16.4, 16.4, 8),
+  status = c(1L, 0L, 1L, 1L, 0L),
+  treatment = factor(
+    c("B", "C", "A", "B", "A"),
+    levels = c("A", "B", "C")
+  ),
+  tstart = c(5.3, 0, 0, 11.7, 4.2),
+  age = c(60, 50, 60, 60, 50),
+  L = c(0.3, 0.5, 0.8, -0.2, 0.1)
+)
+
+vars <- list(
+  id = "patient_id",
+  treatment = "treatment",
+  tstart = "tstart",
+  tv_conf = "L",
+  baseline = "age"
+)
+
+response <- survival::Surv(dat$time, dat$status)
+
+test_that("original observations are retained and ordered", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_equal(nrow(result), nrow(dat))
+
+  expect_identical(
+    result[names(dat)],
+    dat[c(3, 1, 4, 2, 5), , drop = FALSE]
+  )
+})
+
+test_that("treatment lines are numbered within patients", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_identical(
+    result$.line,
+    c(1L, 2L, 3L, 1L, 2L)
+  )
+})
+
+test_that("prior treatment is derived within patients", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_identical(
+    result$.prior_treatment,
+    factor(
+      c(NA, "A", "B", NA, "C"),
+      levels = levels(dat$treatment)
+    )
+  )
+})
+
+test_that("patients may have only one treatment line", {
+  d <- dat[dat$tstart == 0, , drop = FALSE]
+  y <- survival::Surv(d$time, d$status)
+
+  result <- prepare_treatment_data(d, vars, y)
+
+  expect_identical(
+    result$.line,
+    c(1L, 1L)
+  )
+
+  expect_true(all(is.na(result$.prior_treatment)))
+})

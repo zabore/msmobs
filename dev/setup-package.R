@@ -64,3 +64,6 @@ usethis::use_test("plot")
 ## Establish example data
 usethis::use_data_raw("msm_example")
 usethis::use_r("data")
+
+## Offload input validation to another script
+usethis::use_r("validate_inputs")

@@ -428,3 +428,49 @@ test_that("treatment start times must precede observed survival time", {
     )
   }
 })
+
+test_that("msmobs constructs the treatment-line dataset", {
+  d <- rbind(dat, dat[1, ])
+  d$tstart[nrow(d)] <- 1
+  d$treatment[nrow(d)] <- dat$treatment[2]
+
+  fit <- fit_msmobs(data = d)
+
+  result <- fit$treatment_data
+
+  expect_equal(nrow(result), nrow(d))
+
+  expect_identical(
+    names(result),
+    c(
+      names(d),
+      ".line",
+      ".prior_treatment",
+      ".tstop",
+      ".event"
+    )
+  )
+
+  expect_identical(
+    result$.line,
+    c(1L, 2L, 1L, 1L, 1L)
+  )
+
+  expect_identical(
+    result$.prior_treatment,
+    factor(
+      c(NA, "A", NA, NA, NA),
+      levels = levels(d$treatment)
+    )
+  )
+
+  expect_equal(
+    result$.tstop,
+    c(1, 2, 4, 6, 8)
+  )
+
+  expect_identical(
+    result$.event,
+    c(0L, 1L, 0L, 1L, 0L)
+  )
+})

@@ -78,7 +78,12 @@ msmobs <- function(
   vars <- validated$vars
   response <- validated$response
 
-  # Construct analytical datasets
+  # Prepare treatment-line dataset
+  treatment_data <- prepare_treatment_data(
+    data = data,
+    vars = vars,
+    response = response
+  )
 
   # Estimate weights
 
@@ -91,6 +96,7 @@ msmobs <- function(
     list(
       call = call,
       formula = formula,
+      treatment_data = treatment_data,
       coefficients = NULL,
       conf.int = NULL
     ),

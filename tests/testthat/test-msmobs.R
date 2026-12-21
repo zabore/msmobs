@@ -503,3 +503,47 @@ test_that("similar nonreserved column names are permitted", {
     "msmobs"
   )
 })
+
+test_that("supported treatment history specifications are accepted", {
+  for (history in c("full", "previous")) {
+    expect_s3_class(
+      fit_msmobs(treatment_history = history),
+      "msmobs"
+    )
+  }
+})
+
+test_that("unsupported treatment history specifications are rejected", {
+  expect_error(
+    fit_msmobs(treatment_history = "invalid"),
+    "'arg' should be one of"
+  )
+})
+
+test_that("treatment data are independent of history specification", {
+  d <- rbind(dat, dat[1, ])
+  d$tstart[nrow(d)] <- 1
+  d$treatment[nrow(d)] <- dat$treatment[2]
+
+  fit_default <- fit_msmobs(data = d)
+
+  fit_full <- fit_msmobs(
+    data = d,
+    treatment_history = "full"
+  )
+
+  fit_previous <- fit_msmobs(
+    data = d,
+    treatment_history = "previous"
+  )
+
+  expect_identical(
+    fit_default$treatment_data,
+    fit_full$treatment_data
+  )
+
+  expect_identical(
+    fit_full$treatment_data,
+    fit_previous$treatment_data
+  )
+})

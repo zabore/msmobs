@@ -13,7 +13,8 @@ msmobs(
   tv_conf = NULL,
   period_width = 1,
   stabilizer = c("unstabilized", "conditional", "marginal"),
-  trunc_pct = 0.99
+  trunc_pct = 0.99,
+  treatment_history = c("full", "previous")
 )
 }
 \arguments{
@@ -56,6 +57,15 @@ within an interval reflected in the subsequent interval.}
 \item{stabilizer}{Method of weight stabilization.}
 
 \item{trunc_pct}{Percentile to truncate weights at}
+
+\item{treatment_history}{Specification of prior treatment history
+in the weight models. One of \code{"full"} (default), which includes
+separate main effects for treatment assignments at all preceding
+treatment lines, or \code{"previous"}, which includes only the
+immediately preceding treatment assignment. The specification
+applies to both the denominator and stabilized numerator models.
+No treatment history predictors are included at the initial
+treatment line.}
 }
 \value{
 An object of class \code{msmobs}.

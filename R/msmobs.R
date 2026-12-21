@@ -34,6 +34,14 @@
 #'   within an interval reflected in the subsequent interval.
 #' @param stabilizer Method of weight stabilization.
 #' @param trunc_pct Percentile to truncate weights at
+#' @param treatment_history Specification of prior treatment history
+#'   in the weight models. One of `"full"` (default), which includes
+#'   separate main effects for treatment assignments at all preceding
+#'   treatment lines, or `"previous"`, which includes only the
+#'   immediately preceding treatment assignment. The specification
+#'   applies to both the denominator and stabilized numerator models.
+#'   No treatment history predictors are included at the initial
+#'   treatment line.
 #'
 #' @returns An object of class `msmobs`.
 #'
@@ -48,13 +56,15 @@ msmobs <- function(
   tv_conf = NULL,
   period_width = 1,
   stabilizer = c("unstabilized", "conditional", "marginal"),
-  trunc_pct = 0.99
+  trunc_pct = 0.99,
+  treatment_history = c("full", "previous")
 ) {
   # Capture the model call
   call <- match.call()
 
   # Resolve configuration
   stabilizer <- match.arg(stabilizer)
+  treatment_history <- match.arg(treatment_history)
 
   # Resolve column references
   vars <- list(

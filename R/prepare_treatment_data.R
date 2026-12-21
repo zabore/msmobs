@@ -28,6 +28,19 @@ prepare_treatment_data <- function(data, vars, response) {
   data$.tstop <- numeric(nrow(data))
   data$.event <- integer(nrow(data))
 
+  # Initialize full treatment history variables
+  max_lines <- max(lengths(patient_rows))
+
+  history_cols <- character(max_lines - 1L)
+
+  for (k in seq_along(history_cols)) {
+    history_cols[k] <- paste0(".prior_treatment", k)
+
+    data[[history_cols[k]]] <- data[[vars$treatment]][
+      rep(NA_integer_, nrow(data))
+    ]
+  }
+
   # Derive treatment history within patients
   for (i in patient_rows) {
     # Treatment history
@@ -36,6 +49,12 @@ prepare_treatment_data <- function(data, vars, response) {
     data$.prior_treatment[i] <- data[[vars$treatment]][
       c(NA_integer_, i[-length(i)])
     ]
+
+    # Full prior treatment history
+    for (k in seq_len(length(i) - 1L)) {
+      data[[history_cols[k]]][i[seq.int(k + 1L, length(i))]] <-
+        data[[vars$treatment]][i[k]]
+    }
 
     # Treatment interval information
     last_row <- i[length(i)]

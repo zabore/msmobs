@@ -447,7 +447,8 @@ test_that("msmobs constructs the treatment-line dataset", {
       ".line",
       ".prior_treatment",
       ".tstop",
-      ".event"
+      ".event",
+      ".prior_treatment1"
     )
   )
 

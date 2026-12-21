@@ -175,3 +175,40 @@ test_that("numbered history columns are omitted for single-line datasets", {
     )
   )
 })
+
+test_that("full treatment history supports mixed numbers of lines", {
+  # Retain all lines for patient 1 and only the first for patient 2
+  d <- dat[dat$patient_id == 1 | dat$tstart == 0, , drop = FALSE]
+  y <- survival::Surv(d$time, d$status)
+
+  result <- prepare_treatment_data(d, vars, y)
+
+  expect_identical(
+    result$.line,
+    c(1L, 2L, 3L, 1L)
+  )
+
+  expect_identical(
+    result$.prior_treatment,
+    factor(
+      c(NA, "A", "B", NA),
+      levels = levels(d$treatment)
+    )
+  )
+
+  expect_identical(
+    result$.prior_treatment1,
+    factor(
+      c(NA, "A", "A", NA),
+      levels = levels(d$treatment)
+    )
+  )
+
+  expect_identical(
+    result$.prior_treatment2,
+    factor(
+      c(NA, NA, "B", NA),
+      levels = levels(d$treatment)
+    )
+  )
+})

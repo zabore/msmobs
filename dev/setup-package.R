@@ -76,3 +76,6 @@ usethis::use_test("prepare_treatment_data")
 ## Create function to validate treatment data
 usethis::use_r("validate_treatment_data")
 usethis::use_test("validate_treatment_data")
+
+## Add dependency for multinomial logistic
+usethis::use_package("nnet")

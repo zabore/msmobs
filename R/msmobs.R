@@ -18,7 +18,12 @@
 #'   followed by one or more digits (e.g., `.prior_treatment1`,
 #'   `.prior_treatment2`), are reserved for internal use.
 #' @param id Patient identifier column.
-#' @param treatment Treatment category column.
+#' @param treatment Treatment category column. Must be a factor with
+#'   at least two levels. Every treatment category must be represented
+#'   at every observed treatment line. The first factor level serves
+#'   as the reference category in the treatment assignment models.
+#'   A warning is issued if fewer than 10 patients receive a given
+#'   treatment at any treatment line.
 #' @param tstart Numeric column indicating the start time of each
 #'   treatment line relative to the patient's initial treatment
 #'   assignment. The first treatment line must start at time zero
@@ -95,6 +100,12 @@ msmobs <- function(
     data = data,
     vars = vars,
     response = response
+  )
+
+  # Validate treatment-line dataset
+  validate_treatment_data(
+    data = treatment_data,
+    vars = vars
   )
 
   # Estimate weights

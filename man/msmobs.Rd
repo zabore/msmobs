@@ -36,7 +36,12 @@ followed by one or more digits (e.g., \code{.prior_treatment1},
 
 \item{id}{Patient identifier column.}
 
-\item{treatment}{Treatment category column.}
+\item{treatment}{Treatment category column. Must be a factor with
+at least two levels. Every treatment category must be represented
+at every observed treatment line. The first factor level serves
+as the reference category in the treatment assignment models.
+A warning is issued if fewer than 10 patients receive a given
+treatment at any treatment line.}
 
 \item{tstart}{Numeric column indicating the start time of each
 treatment line relative to the patient's initial treatment

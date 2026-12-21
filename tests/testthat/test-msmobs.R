@@ -148,3 +148,30 @@ test_that("input validation errors propagate through msmobs", {
     "Required columns not found in `data`: age"
   )
 })
+
+test_that("missing treatment groups are rejected by msmobs", {
+  d <- two_line_dat[
+    !(two_line_dat$tstart > 0 &
+      two_line_dat$treatment == "B"),
+    ,
+    drop = FALSE
+  ]
+
+  expect_error(
+    fit_msmobs(data = d),
+    "Line 2, treatment B"
+  )
+})
+
+test_that("sparse treatment groups generate warnings in msmobs", {
+  expect_warning(
+    fit_msmobs(data = dat),
+    "Fewer than 10 patients in the following treatment groups"
+  )
+})
+
+test_that("adequately represented treatment data are accepted", {
+  expect_no_warning(
+    fit_msmobs(data = two_line_dat)
+  )
+})

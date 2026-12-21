@@ -36,14 +36,13 @@ validate_inputs <- function(
   }
 
   # Validate reserved column names
-  reserved_cols <- c(
-    ".line",
-    ".prior_treatment",
-    ".tstop",
-    ".event"
-  )
+  reserved_cols <- c(".line", ".prior_treatment", ".tstop", ".event")
 
-  conflicting_cols <- intersect(reserved_cols, names(data))
+  conflicting_cols <- names(data)[
+    names(data) %in%
+      reserved_cols |
+      grepl("^\\.prior_treatment[0-9]+$", names(data))
+  ]
 
   if (length(conflicting_cols) > 0L) {
     stop(

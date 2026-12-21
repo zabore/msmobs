@@ -27,9 +27,11 @@ be positive and finite.}
 treatment line. Baseline covariates and survival outcomes
 are repeated across treatment lines within each patient.
 Consecutive treatment lines may have the same treatment
-category. Column names \code{.line}, \code{.prior_treatment}, \code{.tstop}, and
-\code{.event} are reserved for internal use.
-Missing values are not permitted in required columns.}
+category. Missing values are not permitted in required columns.
+Column names \code{.line}, \code{.prior_treatment}, \code{.tstop}, and
+\code{.event}, as well as names consisting of \code{.prior_treatment}
+followed by one or more digits (e.g., \code{.prior_treatment1},
+\code{.prior_treatment2}), are reserved for internal use.}
 
 \item{id}{Patient identifier column.}
 

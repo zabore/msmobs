@@ -12,9 +12,11 @@
 #'   treatment line. Baseline covariates and survival outcomes
 #'   are repeated across treatment lines within each patient.
 #'   Consecutive treatment lines may have the same treatment
-#'   category. Column names `.line`, `.prior_treatment`, `.tstop`, and
-#'   `.event` are reserved for internal use.
-#'   Missing values are not permitted in required columns.
+#'   category. Missing values are not permitted in required columns.
+#'   Column names `.line`, `.prior_treatment`, `.tstop`, and
+#'   `.event`, as well as names consisting of `.prior_treatment`
+#'   followed by one or more digits (e.g., `.prior_treatment1`,
+#'   `.prior_treatment2`), are reserved for internal use.
 #' @param id Patient identifier column.
 #' @param treatment Treatment category column.
 #' @param tstart Numeric column indicating the start time of each

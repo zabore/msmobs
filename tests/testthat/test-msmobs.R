@@ -474,3 +474,31 @@ test_that("msmobs constructs the treatment-line dataset", {
     c(0L, 1L, 0L, 1L, 0L)
   )
 })
+
+test_that("numbered treatment history column names are reserved", {
+  for (nm in c(
+    ".prior_treatment1",
+    ".prior_treatment2",
+    ".prior_treatment100"
+  )) {
+    d <- dat
+    d[[nm]] <- NA_character_
+
+    expect_error(
+      fit_msmobs(data = d),
+      "Input data contain reserved column names"
+    )
+  }
+})
+
+test_that("similar nonreserved column names are permitted", {
+  d <- dat
+
+  d$.prior_treatment_other <- "A"
+  d$.prior_treatment1_other <- "B"
+
+  expect_s3_class(
+    fit_msmobs(data = d),
+    "msmobs"
+  )
+})

@@ -71,3 +71,7 @@ usethis::use_r("validate_inputs")
 ## Create function to prep treatment data (for weighting model)
 usethis::use_r("prepare_treatment_data")
 usethis::use_test("prepare_treatment_data")
+
+## Create function to validate treatment data
+usethis::use_r("validate_treatment_data")
+usethis::use_test("validate_treatment_data")

@@ -120,3 +120,58 @@ test_that("interval information uses the evaluated survival response", {
     c(0L, 0L, 0L, 0L, 1L)
   )
 })
+
+test_that("numbered treatment history columns are generated", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_identical(
+    names(result),
+    c(
+      names(dat),
+      ".line",
+      ".prior_treatment",
+      ".tstop",
+      ".event",
+      ".prior_treatment1",
+      ".prior_treatment2"
+    )
+  )
+})
+
+test_that("full prior treatment history is derived correctly", {
+  result <- prepare_treatment_data(dat, vars, response)
+
+  expect_identical(
+    result$.prior_treatment1,
+    factor(
+      c(NA, "A", "A", NA, "C"),
+      levels = levels(dat$treatment)
+    )
+  )
+
+  expect_identical(
+    result$.prior_treatment2,
+    factor(
+      c(NA, NA, "B", NA, NA),
+      levels = levels(dat$treatment)
+    )
+  )
+})
+
+test_that("numbered history columns are omitted for single-line datasets", {
+  d <- dat[dat$tstart == 0, , drop = FALSE]
+  y <- survival::Surv(d$time, d$status)
+
+  result <- prepare_treatment_data(d, vars, y)
+
+  expect_identical(
+    names(result),
+    c(
+      names(d),
+      ".line",
+      ".prior_treatment",
+      ".tstop",
+      ".event"
+    )
+  )
+})

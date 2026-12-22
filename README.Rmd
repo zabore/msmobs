@@ -21,7 +21,9 @@ knitr::opts_chunk$set(
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
-msmobs provides tools to fit marginal structural models to observational data, including estimating the weights and fitting the weighted outcome model.
+msmobs is an R package under development for fitting marginal structural
+models to observational data with right-censored time-to-event outcomes
+using pooled logistic regression.
 
 ## Installation
 
@@ -33,11 +35,223 @@ You can install the development version of msmobs from
 pak::pak("zabore/msmobs")
 ```
 
+## Development status
+
+The package currently implements:
+
+- Input validation and preparation of treatment-line data.
+- Support for two or more treatment categories, baseline covariates,
+  and an optional time-varying confounder.
+- Construction of prior treatment histories.
+- Estimation of denominator probabilities using separate multinomial
+  logistic regression models at each treatment line.
+- Treatment assignment model diagnostics, including convergence status
+  and patients per degree of freedom (PPD).
+
+Numerator estimation, weight construction and truncation, and weighted
+outcome modeling have not yet been implemented. The current version
+returns intermediate results for inspection and evaluation during
+development. The structure of the returned object is subject to change.
+
 ## Example
 
-This is a basic example which shows you how to solve a common problem:
+### Example data
 
-```{r example}
+The package includes a simulated dataset, `msm_example`, containing
+500 patients receiving up to three lines of treatment across three
+treatment categories (A, B, and C).
+
+```{r}
 library(msmobs)
-## basic example code
+library(survival)
+
+head(msm_example)
 ```
+
+This illustrates the expected input data structure: one row per patient
+per treatment line, with baseline covariates and survival outcomes
+repeated across treatment lines.
+
+The dataset contains:
+
+- `id`: Patient identifier.
+- `time`, `status`: Observed survival time and event indicator.
+- `age`, `comorbidity`: Baseline covariates.
+- `treatment`: Treatment assignment at the current line.
+- `tstart`: Start time of the current treatment line.
+- `L`: Time-varying confounder measured at the current treatment line.
+
+All times are measured relative to each patient's initial treatment
+assignment, which occurs at time zero. Treatment line numbers are
+inferred from the ordering of treatment start times within each patient.
+
+### Model specification
+
+The `msmobs()` function accepts a survival formula with baseline
+covariates on the right-hand side. Additional arguments identify
+the patient, treatment, treatment start time, and optional
+time-varying confounder columns.
+
+```{r}
+fit <- msmobs(
+  Surv(time, status) ~ age + comorbidity,
+  data = msm_example,
+  id = id,
+  treatment = treatment,
+  tstart = tstart,
+  tv_conf = L
+)
+```
+
+### Treatment-line data
+
+Internally, the package constructs a treatment-line dataset containing
+the original data alongside derived variables used for weight estimation
+and subsequent outcome modeling.
+
+```{r}
+head(fit$treatment_data)
+```
+
+The derived variables include:
+
+- `.line`: Treatment line number.
+- `.prior_treatment`: Immediately preceding treatment assignment.
+- `.prior_treatment1`, `.prior_treatment2`, etc.: Treatment assignments
+  at each preceding treatment line.
+- `.tstop`: End time of the current treatment line.
+- `.event`: Event indicator for the current treatment interval.
+
+### Denominator models
+
+A separate treatment assignment model is fitted at each treatment line.
+Each model includes baseline covariates, the current time-varying
+confounder (if specified), and prior treatment history.
+
+The fitted models are currently accessible through
+`fit$denominator_models$models`.
+
+```{r}
+lapply(fit$denominator_models$models, formula)
+```
+
+By default, all preceding treatment assignments are included as
+separate main effects.
+
+The coefficients of an individual treatment assignment model can
+also be inspected.
+
+```{r}
+coef(fit$denominator_models$models[["1"]])
+```
+
+### Denominator probabilities
+
+The fitted models are used to estimate the probability of receiving
+each treatment category for every treatment assignment in the dataset.
+
+```{r}
+head(fit$denominator_models$probabilities)
+```
+
+The denominator of the inverse probability weight is the estimated
+probability corresponding to the treatment actually received.
+
+```{r}
+head(
+  cbind(
+    fit$treatment_data[, c("id", ".line", "treatment")],
+    fit$denominator_models$probabilities,
+    denominator = fit$denominator
+  )
+)
+```
+
+Each row of the probability matrix and each element of the denominator
+vector corresponds to the same row in the treatment-line dataset.
+
+### Model diagnostics
+
+Patients per degree of freedom (PPD) is calculated for each treatment
+category at each treatment line as the number of patients receiving
+that treatment divided by the number of columns in the model design
+matrix, including the intercept.
+
+```{r}
+fit$denominator_models$ppd
+```
+
+Model convergence status is also retained for each treatment line,
+where a value of zero indicates successful convergence.
+
+```{r}
+fit$denominator_models$convergence
+```
+
+The package issues warnings for treatment groups containing fewer
+than ten patients and for treatment assignment models that do not
+converge. Every treatment category must be represented at every
+observed treatment line.
+
+### Alternative treatment history specifications
+
+The `treatment_history` argument controls how prior treatment
+assignments enter the treatment assignment models:
+
+- `"full"` (default): Separate main effects for all preceding
+  treatment assignments.
+- `"previous"`: Only the immediately preceding treatment assignment.
+
+```{r}
+fit_previous <- msmobs(
+  Surv(time, status) ~ age + comorbidity,
+  data = msm_example,
+  id = id,
+  treatment = treatment,
+  tstart = tstart,
+  tv_conf = L,
+  treatment_history = "previous"
+)
+
+lapply(fit_previous$denominator_models$models, formula)
+```
+
+The two specifications are equivalent at the first and second
+treatment lines but differ at the third and subsequent lines.
+
+We can compare the resulting denominator probabilities by treatment
+line.
+
+```{r}
+aggregate(
+  abs(fit$denominator - fit_previous$denominator),
+  by = list(line = fit$treatment_data$.line),
+  FUN = max
+)
+```
+
+We can also examine how the reduced model specification affects
+patients per degree of freedom.
+
+```{r}
+fit_previous$denominator_models$ppd
+```
+
+### Optional time-varying confounder
+
+The time-varying confounder can be omitted when fitting the model.
+
+```{r}
+fit_no_tv <- msmobs(
+  Surv(time, status) ~ age + comorbidity,
+  data = msm_example,
+  id = id,
+  treatment = treatment,
+  tstart = tstart
+)
+
+lapply(fit_no_tv$denominator_models$models, formula)
+```
+
+In this case, the denominator models include only baseline covariates
+and prior treatment history.

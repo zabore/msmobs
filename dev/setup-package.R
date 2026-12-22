@@ -83,3 +83,7 @@ usethis::use_package("nnet")
 ## Create denominator formulas
 usethis::use_r("construct_denominator_formula")
 usethis::use_test("construct_denominator_formula")
+
+## Function to compute PPD
+usethis::use_r("calculate_ppd")
+usethis::use_test("calculate_ppd")

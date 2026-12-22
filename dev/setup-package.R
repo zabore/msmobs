@@ -91,3 +91,7 @@ usethis::use_test("calculate_ppd")
 ## Extract treatment probabilities
 usethis::use_r("predict_treatment_probabilities")
 usethis::use_test("predict_treatment_probabilities")
+
+## Fit denominator models
+usethis::use_r("fit_denominator_models")
+usethis::use_test("fit_denominator_models")

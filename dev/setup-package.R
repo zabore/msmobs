@@ -95,3 +95,7 @@ usethis::use_test("predict_treatment_probabilities")
 ## Fit denominator models
 usethis::use_r("fit_denominator_models")
 usethis::use_test("fit_denominator_models")
+
+## Derive observed treatment probability
+usethis::use_r("extract_observed_probabilities")
+usethis::use_test("extract_observed_probabilities")

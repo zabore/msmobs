@@ -87,3 +87,7 @@ usethis::use_test("construct_denominator_formula")
 ## Function to compute PPD
 usethis::use_r("calculate_ppd")
 usethis::use_test("calculate_ppd")
+
+## Extract treatment probabilities
+usethis::use_r("predict_treatment_probabilities")
+usethis::use_test("predict_treatment_probabilities")

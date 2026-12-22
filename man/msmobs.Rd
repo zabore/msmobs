@@ -19,9 +19,15 @@ msmobs(
 }
 \arguments{
 \item{formula}{A formula with a \code{\link[survival:Surv]{survival::Surv()}} response
-and baseline covariates on the right-hand side. Survival
-times must be measured relative to each patient's initial
-treatment assignment. Observed survival times must
+and baseline covariates on the right-hand side. Baseline
+covariates should be specified as additive variable names
+(e.g., \code{age + comorbidity}). Transformations, interactions,
+and other derived covariates should be constructed in
+\code{data} before fitting the model. The package determines
+the model-specific formula structure and includes baseline
+covariates as main effects where applicable.
+Survival times must be measured relative to each patient's
+initial treatment assignment. Observed survival times must
 be positive and finite.}
 
 \item{data}{A data frame containing one row per patient per

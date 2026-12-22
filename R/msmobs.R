@@ -4,9 +4,15 @@
 #' time-to-event outcome using pooled logistic regression.
 #'
 #' @param formula A formula with a [survival::Surv()] response
-#'   and baseline covariates on the right-hand side. Survival
-#'   times must be measured relative to each patient's initial
-#'   treatment assignment. Observed survival times must
+#'   and baseline covariates on the right-hand side. Baseline
+#'   covariates should be specified as additive variable names
+#'   (e.g., `age + comorbidity`). Transformations, interactions,
+#'   and other derived covariates should be constructed in
+#'   `data` before fitting the model. The package determines
+#'   the model-specific formula structure and includes baseline
+#'   covariates as main effects where applicable.
+#'   Survival times must be measured relative to each patient's
+#'   initial treatment assignment. Observed survival times must
 #'   be positive and finite.
 #' @param data A data frame containing one row per patient per
 #'   treatment line. Baseline covariates and survival outcomes

@@ -79,3 +79,7 @@ usethis::use_test("validate_treatment_data")
 
 ## Add dependency for multinomial logistic
 usethis::use_package("nnet")
+
+## Create denominator formulas
+usethis::use_r("construct_denominator_formula")
+usethis::use_test("construct_denominator_formula")

@@ -54,6 +54,14 @@
 #'   No treatment history predictors are included at the initial
 #'   treatment line.
 #'
+#' @details
+#' Treatment assignment probabilities are estimated separately at
+#' each treatment line using multinomial logistic regression.
+#' Denominator models include baseline covariates, the current
+#' time-varying confounder (if specified), and prior treatment
+#' history according to `treatment_history`. A warning is issued
+#' if a treatment assignment model does not converge.
+#'
 #' @returns An object of class `msmobs`.
 #'
 #' @importFrom survival Surv
@@ -114,6 +122,19 @@ msmobs <- function(
     vars = vars
   )
 
+  # Fit denominator models
+  denominator_models <- fit_denominator_models(
+    data = treatment_data,
+    vars = vars,
+    treatment_history = treatment_history
+  )
+
+  # Extract observed denominator probabilities
+  denominator <- extract_observed_probabilities(
+    probabilities = denominator_models$probabilities,
+    treatment = treatment_data[[vars$treatment]]
+  )
+
   # Estimate weights
 
   # Fit outcome model
@@ -126,6 +147,8 @@ msmobs <- function(
       call = call,
       formula = formula,
       treatment_data = treatment_data,
+      denominator_models = denominator_models,
+      denominator = denominator,
       coefficients = NULL,
       conf.int = NULL
     ),

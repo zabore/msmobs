@@ -85,3 +85,11 @@ An object of class \code{msmobs}.
 Fit a marginal structural model for a right-censored
 time-to-event outcome using pooled logistic regression.
 }
+\details{
+Treatment assignment probabilities are estimated separately at
+each treatment line using multinomial logistic regression.
+Denominator models include baseline covariates, the current
+time-varying confounder (if specified), and prior treatment
+history according to \code{treatment_history}. A warning is issued
+if a treatment assignment model does not converge.
+}
